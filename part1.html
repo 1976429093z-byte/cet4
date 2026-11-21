@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5f2ea">
+<title>四六级翻译 · 第一部分</title>
+<style>
+  :root{
+    --bg:#f5f2ea; --card:#fffdf8; --ink:#22303a; --muted:#7c867f;
+    --line:#e7e1d4; --accent:#1f6f63; --accent-soft:#e8f2ef;
+    --ok:#2e7d5b; --ok-soft:#e9f4ee; --bad:#b8422f; --bad-soft:#fbeae6;
+    --shadow:0 2px 10px rgba(40,50,45,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+    font-size:15px; line-height:1.6;
+    padding:14px 14px calc(30px + env(safe-area-inset-bottom));
+  }
+  .app{max-width:600px;margin:0 auto}
+  .en{font-family:Georgia,"Times New Roman","Noto Serif",serif}
+
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:2px 0 12px}
+  h1{font-size:19px;margin:0;letter-spacing:.5px}
+  h1 .dot{color:var(--accent)}
+  .sub{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.5;max-width:320px}
+  .stamp{flex:none;font-size:11px;color:var(--accent);border:1px solid #cfe3dc;background:var(--accent-soft);
+    padding:4px 8px;border-radius:999px;white-space:nowrap;margin-top:2px}
+
+  .tabs{display:flex;background:#ece7db;border-radius:12px;padding:4px;gap:4px;margin-bottom:14px;position:sticky;top:8px;z-index:5}
+  .tab{flex:1;border:0;background:transparent;color:#6d776f;font-size:12px;padding:9px 0;border-radius:9px;
+    font-family:inherit;transition:.18s}
+  .tab.active{background:var(--card);color:var(--accent);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+
+  .page{display:none}
+  .page.active{display:block}
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .chip{border:1px solid #ddd7c8;background:#fff;color:#5c6b63;font-size:12.5px;padding:6px 10px;
+    border-radius:999px;font-family:inherit;transition:.15s}
+  .chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  .hint{font-size:12px;color:var(--muted);margin:0 0 10px}
+  .bar{margin-bottom:12px}
+  .bar-info{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .bar-track{height:5px;background:#e6e0d2;border-radius:99px;overflow:hidden}
+  .bar-fill{height:100%;width:0;background:linear-gradient(90deg,#4f9c8b,#1f6f63);border-radius:99px;transition:width .35s ease}
+
+  .match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr);gap:8px;align-items:start}
+  .mcol{display:flex;flex-direction:column;gap:8px}
+  .mcard{
+    border:1px solid #ddd7c8;background:#fff;border-radius:11px;padding:10px 11px;cursor:pointer;
+    transition:background .18s,border-color .18s,opacity .3s,transform .12s;font-size:13.5px;line-height:1.45;
+    box-shadow:0 1px 2px rgba(40,50,45,.05);user-select:none;
+  }
+  .mcard.en{font-size:13px}
+  .mcard:active{transform:scale(.98)}
+  .mcard.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent) inset}
+  .mcard.matched{border-color:#b9d8cd;background:var(--ok-soft);color:#3d6b57;opacity:.55;pointer-events:none}
+  .mcard.miss{animation:miss .42s;border-color:#e2ac9f;background:var(--bad-soft)}
+  @keyframes miss{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+  .actions{display:flex;gap:8px;margin-top:14px}
+  .btn{border:1px solid transparent;border-radius:11px;padding:11px 14px;font-size:14.5px;font-family:inherit;
+    cursor:pointer;transition:.16s;text-align:center;text-decoration:none;display:block}
+  .btn:active{transform:scale(.99)}
+  .btn.primary{background:var(--accent);color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(31,111,99,.22)}
+  .btn.ghost{background:#fff;border-color:#ddd7c8;color:#5c6b63;flex:0 0 auto}
+  .actions .btn{flex:1}
+
+  /* 拼句练习 */
+  .scard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+  .sqhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .sqtag{font-size:11px;color:#8a6a3a;background:#f6efdf;border:1px solid #ece0c8;border-radius:6px;padding:1px 7px}
+  .scn{font-size:16px;line-height:1.75;font-weight:500;margin:0 0 14px}
+  .slabel{font-size:11.5px;color:var(--muted);margin:0 0 6px;letter-spacing:.3px}
+  .stray{min-height:82px;border:1.5px dashed #d8d2c2;border-radius:12px;background:#faf8f1;padding:8px;
+    display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;margin-bottom:14px;
+    transition:border-color .2s,background .2s}
+  .stray .empty{color:#a8a79b;font-size:13px;padding:20px 8px;width:100%;text-align:center}
+  .stray.has{border-style:solid;border-color:#bcd7cf;background:#f4faf8}
+  .spool{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:4px}
+  .spool .empty{color:#a8a79b;font-size:12.5px;padding:4px 2px}
+  .chunk{background:#fff;border:1px solid #ddd7c8;border-radius:10px;padding:8px 11px;font-size:14px;
+    line-height:1.35;color:#2b3a40;cursor:pointer;user-select:none;
+    transition:transform .12s,background .18s,border-color .18s,box-shadow .18s;
+    box-shadow:0 1px 2px rgba(40,50,45,.05)}
+  .chunk:active{transform:scale(.96)}
+  .chunk.in-tray{background:#eaf4f1;border-color:#a9cdc3;box-shadow:none}
+  .chunk.in-tray::after{content:attr(data-pos);font-size:9px;color:#7ba79a;margin-left:6px;vertical-align:super}
+  .chunk.correct{background:var(--ok-soft);border-color:#9ccdb3;color:#1f5c43}
+  .chunk.wrong{background:var(--bad-soft);border-color:#e2ac9f;color:#93331f}
+  .chunk.hint{outline:2px solid #e0b466;outline-offset:1px}
+  .btn.off{background:#c9d6d1;box-shadow:none}
+  .result{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:14px;
+    padding:13px 14px;margin-top:12px;box-shadow:var(--shadow);animation:fadein .3s ease}
+  .result.bad{border-left-color:var(--bad)}
+  .result .rbtns{display:flex;gap:8px;margin-top:12px}
+  .result .rbtns .btn{flex:1;margin-top:0;width:auto}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .verdict{font-size:14px;font-weight:700;margin:0 0 8px}
+  .verdict.ok{color:var(--ok)}
+  .verdict.bad{color:var(--bad)}
+  .full{font-size:14px;line-height:1.8;background:#f7f5ee;border-radius:9px;padding:10px 11px;
+    margin:0 0 10px;color:#33423f;font-family:Georgia,"Times New Roman",serif}
+  .keys{display:grid;grid-template-columns:1fr;gap:5px;margin:0}
+  .kv{display:flex;gap:8px;font-size:13px;line-height:1.5}
+  .kv b{font-weight:500;color:#7c867f;flex:none}
+  .kv span{color:#2f4a44;font-family:Georgia,"Times New Roman",serif}
+  .keys-title{font-size:11.5px;color:var(--muted);margin:0 0 5px}
+  .sdone{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 18px;
+    text-align:center;box-shadow:var(--shadow)}
+  .sdone .emoji{font-size:34px}
+  .sdone h2{font-size:17px;margin:8px 0 4px}
+  .sdone .big{font-size:36px;font-weight:700;color:var(--accent);line-height:1.2;margin:6px 0}
+  .sdone p{color:var(--muted);font-size:13px;margin:0 0 16px}
+  .shake{animation:shake .3s}
+  @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+  /* 词卡 */
+  .cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .fc{perspective:900px;cursor:pointer}
+  .fc .inner{position:relative;width:100%;height:104px;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.8,.4,1)}
+  .fc.flip .inner{transform:rotateY(180deg)}
+  .fc .face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:9px;text-align:center;border:1px solid var(--line);box-shadow:var(--shadow);
+  }
+  .fc .front{background:var(--card);font-size:14px;color:#2b3a40;font-weight:500;line-height:1.4}
+  .fc .front small{display:block;font-size:10px;color:#b0ad9f;margin-top:5px;font-weight:400}
+  .fc .back{background:#22303a;color:#eef3ef;transform:rotateY(180deg);border-color:#22303a;font-size:12.5px;line-height:1.4}
+  .fc .back small{display:block;font-size:10px;color:#8fa39c;margin-top:5px}
+  .cards-tip{font-size:12px;color:var(--muted);margin:0 0 10px}
+
+  /* 总文章 */
+  .articleCard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+  .aTitle{font-size:17px;margin:2px 0 10px;letter-spacing:.3px}
+  .aModes{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+  .aModes .chip{font-size:12px;padding:5px 10px}
+  .ablk{padding:11px 0;border-bottom:1px dashed #e2dbc9}
+  .ablk:last-child{border-bottom:0}
+  .acn{font-size:14.5px;line-height:1.75;margin:0 0 6px}
+  .aen{font-size:13.5px;line-height:1.7;color:#33474a;margin:0;font-family:Georgia,"Times New Roman",serif}
+  .mk{background:#e3f1ec;border-bottom:1.5px solid #9cc9bb;border-radius:3px;padding:0 2px;cursor:pointer;color:#1f4f45}
+  .peek{display:none;margin-top:7px;border:1px solid #ddd7c8;background:#fff;color:#5c6b63;font-size:11.5px;padding:3px 9px;border-radius:8px;font-family:inherit;cursor:pointer}
+  body.mode-cn .aen{display:none}
+  body.mode-cn .ablk .peek{display:inline-block}
+  body.mode-cn .ablk.revealed .aen{display:block}
+  body.mode-cn .ablk.revealed .peek{display:none}
+  body.mode-en .acn{display:none}
+  body.mode-both .peek{display:none}
+
+  /* 引爆链接 */
+  .burnBox{margin-top:18px;background:var(--card);border:1px dashed #d9c9b6;border-radius:14px;padding:14px;text-align:center}
+  .burnBoxTitle{font-size:13.5px;font-weight:600;margin:0 0 4px}
+  .burnBoxNote{font-size:11.5px;color:var(--muted);line-height:1.6;margin:0 0 12px}
+  .burnBox .btn{width:100%}
+  .burnModal{position:fixed;inset:0;background:rgba(20,26,24,.55);display:flex;align-items:center;justify-content:center;z-index:30;padding:22px}
+  .burnModal[hidden]{display:none}
+  .burnCard{background:var(--card);border-radius:18px;padding:22px 18px;max-width:330px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+  .burnIcon{font-size:40px;line-height:1}
+  .burnCard h2{font-size:16px;margin:10px 0 8px}
+  .burnNote{font-size:12.5px;color:var(--muted);line-height:1.65;margin:0 0 16px;text-align:left}
+  .burnHold{position:relative;overflow:hidden;background:#b8422f;color:#fff;border:0;border-radius:12px;padding:13px;width:100%;
+    font-family:inherit;font-size:14.5px;font-weight:600;margin-bottom:9px;cursor:pointer}
+  .burnHold .holdFill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(0,0,0,.22);pointer-events:none}
+  .burnHold .holdFill{transition:width .15s linear}
+  .burnHold .holdText{position:relative}
+  .burnCard .ghost{width:100%}
+  .burned{position:fixed;inset:0;background:#1b2320;color:#eef3ef;display:flex;align-items:center;justify-content:center;z-index:40;padding:26px}
+  .burned[hidden]{display:none}
+  .burnedInner{max-width:340px;text-align:center}
+  .burnedIcon{font-size:54px;line-height:1}
+  .burned h1{font-size:22px;margin:14px 0 6px;letter-spacing:2px}
+  .burnedSub{color:#9db3ab;font-size:12.5px;margin:0 0 20px}
+  .burnedStats{background:#243029;border:1px solid #2f3d35;border-radius:14px;padding:14px 16px;font-size:13px;
+    line-height:2;color:#cfded7;text-align:left;margin-bottom:18px}
+  .burnedStats b{color:#8fd0b8;font-weight:600}
+  .burnedTip{color:#7e918a;font-size:11.5px;line-height:1.7;margin:0}
+
+  /* 汇总 */
+  .searchbox{position:relative;margin-bottom:12px}
+  .searchbox input{
+    width:100%;border:1px solid #ddd7c8;background:#fff;border-radius:11px;padding:11px 36px 11px 13px;
+    font-size:14.5px;font-family:inherit;color:var(--ink);outline:none;transition:border-color .2s;
+  }
+  .searchbox input:focus{border-color:#9cc4b6}
+  .searchbox .clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;
+    color:#a8a79b;font-size:18px;padding:6px 10px;cursor:pointer;line-height:1}
+  .pdf-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;
+    box-shadow:var(--shadow);margin-bottom:16px}
+  .pdf-box .pdf-title{font-size:14px;font-weight:600;margin:0 0 2px}
+  .pdf-box .pdf-note{font-size:11.5px;color:var(--muted);margin:0 0 10px;line-height:1.5}
+  .pdf-meta{display:flex;gap:8px;font-size:11px;color:#8a8f88;margin-top:8px;justify-content:center}
+  .pdf-meta span{background:#f2eee3;border-radius:6px;padding:3px 8px}
+
+  .sec{margin-bottom:16px}
+  .sec-head{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+  .sec-head h2{font-size:14px;margin:0;color:#33423f}
+  .sec-head .cnt{font-size:11px;color:#9aa39c;background:#efeade;border-radius:6px;padding:1px 6px}
+  .row{display:flex;gap:8px;padding:7px 10px;background:var(--card);border:1px solid var(--line);
+    margin-bottom:6px;border-radius:10px;align-items:baseline}
+  .row .num{flex:none;width:20px;font-size:11px;color:#b3ada0;text-align:right}
+  .row .cn{flex:none;font-size:13.5px;max-width:44%}
+  .row .en{flex:1;font-size:12.5px;color:#42564f;line-height:1.5}
+  .empty-tip{text-align:center;color:#a8a79b;font-size:13px;padding:30px 0}
+
+  .toast{
+    position:fixed;left:50%;bottom:38px;transform:translate(-50%,14px);background:#22303a;color:#fff;
+    font-size:13px;padding:9px 15px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:9;
+    max-width:82vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .foot{text-align:center;font-size:11px;color:#b3b0a4;margin-top:18px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>四六级翻译 <span class="dot">·</span> 第一部分</h1>
+      <p class="sub">50 条必背表达 · 传统文化 · 城市发展 · 环境风景</p>
+    </div>
+    <span class="stamp">50 条</span>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="sentence">拼句练习</button>
+    <button class="tab" data-tab="practice">组合配对</button>
+    <button class="tab" data-tab="cards">词卡速记</button>
+    <button class="tab" data-tab="article">总文章</button>
+    <button class="tab" data-tab="summary">汇总下载</button>
+  </nav>
+
+  <section id="sentence" class="page active">
+    <div id="sPlayArea">
+      <div class="chips" id="sChips"></div>
+      <p class="hint">把打乱的英文词块按语序拼成译文 —— 这些句子用的都是下面「汇总」里的必背表达。</p>
+      <div class="bar">
+        <div class="bar-info"><span id="sQidx">第 1 / 20 题</span><span id="sScore">正确 0 · 已答 0</span></div>
+        <div class="bar-track"><div class="bar-fill" id="sBarfill"></div></div>
+      </div>
+      <article class="scard">
+        <div class="sqhead"><span class="sqtag" id="sTag"></span></div>
+        <p class="scn" id="sCn"></p>
+        <div class="slabel">你的译文 · 点词块拼上去，点译文里的块可退回</div>
+        <div class="stray" id="sTray"></div>
+        <div class="slabel">词块池</div>
+        <div class="spool" id="sPool"></div>
+        <div class="actions">
+          <button class="btn ghost" id="sHint">提示</button>
+          <button class="btn ghost" id="sClear">清空</button>
+          <button class="btn primary off" id="sCheck">检查</button>
+        </div>
+      </article>
+      <div id="sResult" hidden></div>
+    </div>
+    <div class="sdone" id="sDone" hidden></div>
+  </section>
+
+  <section id="practice" class="page">
+    <div class="chips" id="chips"></div>
+    <p class="hint">点左边中文，再点右边对应的英文；配对正确会变绿锁住。</p>
+    <div class="bar">
+      <div class="bar-info"><span id="roundInfo">本轮 0 / 5</span><span id="totalInfo">累计配对 0 · 点错 0</span></div>
+      <div class="bar-track"><div class="bar-fill" id="barfill"></div></div>
+    </div>
+    <div class="match">
+      <div class="mcol" id="mcolCN"></div>
+      <div class="mcol" id="mcolEN"></div>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" id="btnShuffle">换一组</button>
+    </div>
+  </section>
+
+  <section id="cards" class="page">
+    <div class="chips" id="cardChips"></div>
+    <p class="cards-tip" id="cardsTip">点一下卡片翻面，先想中文再翻英文</p>
+    <div class="cards-grid" id="cardsGrid"></div>
+  </section>
+
+  <section id="article" class="page">
+    <div class="chips" id="aChips"></div>
+    <div class="articleCard">
+      <h2 class="aTitle" id="aTitle"></h2>
+      <div class="aModes" id="aModes">
+        <button class="chip active" data-mode="both">中英对照</button>
+        <button class="chip" data-mode="cn">只看中文</button>
+        <button class="chip" data-mode="en">只看英文</button>
+      </div>
+      <div id="aBody"></div>
+    </div>
+    <p class="hint" style="margin-top:10px">点绿色高亮的表达，可以看它对应的中文。</p>
+  </section>
+
+  <section id="summary" class="page">
+    <div class="pdf-box">
+      <p class="pdf-title">📄 全套 PDF 汇总</p>
+      <p class="pdf-note">50 条按 3 大类排版 + 附录 11 句例句，A4 可直接打印，适合贴墙或睡前过一遍。</p>
+      <a class="btn primary" id="btnPdf" href="part1.pdf" download>下载 PDF（5 页 · A4）</a>
+      <a class="btn ghost" id="btnPdfSimple" href="part1-simple.pdf" download style="width:100%;margin-top:8px;display:">简洁版 PDF（1 页 · 速览背诵）</a>
+      <div class="pdf-meta"><span>3 大类</span><span>50 条</span><span>附录 11 句例句</span></div>
+    </div>
+    <div class="searchbox">
+      <input id="search" type="search" placeholder="搜中文或英文，比如 文化 / culture" autocomplete="off">
+      <button class="clear" id="clearSearch" aria-label="清空">×</button>
+    </div>
+    <div id="listWrap"></div>
+    <div class="burnBox">
+      <p class="burnBoxTitle">都背完了？</p>
+      <p class="burnBoxNote">如果你已经把这些表达记住了，可以引爆这条链接，给自己收个尾。</p>
+      <button class="btn ghost" id="btnOpenBurn">引爆这条链接</button>
+    </div>
+  </section>
+
+  <p class="foot">网页练习版 · 第一部分（传统文化 · 城市发展 · 环境风景）</p>
+</div>
+
+<div class="burnModal" id="burnModal" hidden>
+  <div class="burnCard">
+    <div class="burnIcon">🔥</div>
+    <h2>确定要引爆吗？</h2>
+    <p class="burnNote" id="burnNote">引爆后，这台设备上将无法再打开这个页面，练习记录也会一起清空。已经下载到手机里的 PDF 不受影响。<br><br>为了确认不是误触，请连点下面的按钮 10 下。</p>
+    <button class="btn burnHold" id="btnHold"><span class="holdFill" id="holdFill"></span><span class="holdText" id="holdText">连点 10 下引爆</span></button>
+    <button class="btn ghost" id="btnCancelBurn">先不引爆</button>
+  </div>
+</div>
+
+<div class="burned" id="burnedScreen" hidden>
+  <div class="burnedInner">
+    <div class="burnedIcon">🔥</div>
+    <h1>链接已引爆</h1>
+    <p class="burnedSub" id="burnedSub"></p>
+    <div class="burnedStats" id="burnedStats"></div>
+    <p class="burnedTip" id="burnedTip">已下载的 PDF 仍然可以打开；想再练一次，需要重新获取链接。</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var CATS = [
+ {
+  "id": "culture",
+  "name": "传统文化类",
+  "items": [
+   [
+    "传统文化",
+    "traditional culture"
+   ],
+   [
+    "文化交流",
+    "cultural exchange"
+   ],
+   [
+    "文化自信",
+    "cultural confidence"
+   ],
+   [
+    "非物质文化遗产",
+    "intangible cultural heritage"
+   ],
+   [
+    "中国功夫",
+    "Chinese Kung Fu"
+   ],
+   [
+    "中医",
+    "traditional Chinese medicine (TCM)"
+   ],
+   [
+    "剪纸",
+    "paper-cutting"
+   ],
+   [
+    "书法",
+    "calligraphy"
+   ],
+   [
+    "国画",
+    "Chinese painting"
+   ],
+   [
+    "京剧",
+    "Peking Opera"
+   ],
+   [
+    "四大发明",
+    "the Four Great Inventions"
+   ],
+   [
+    "丝绸之路",
+    "the Silk Road"
+   ],
+   [
+    "茶文化",
+    "tea culture"
+   ],
+   [
+    "饮食文化",
+    "food culture"
+   ],
+   [
+    "传统节日",
+    "traditional festivals"
+   ],
+   [
+    "传统手工艺",
+    "traditional handicrafts"
+   ],
+   [
+    "民俗",
+    "folk customs"
+   ]
+  ]
+ },
+ {
+  "id": "city",
+  "name": "城市发展类",
+  "items": [
+   [
+    "城市化",
+    "urbanization"
+   ],
+   [
+    "智慧城市",
+    "smart city"
+   ],
+   [
+    "基础设施",
+    "infrastructure"
+   ],
+   [
+    "公共交通",
+    "public transport"
+   ],
+   [
+    "轨道交通",
+    "rail transit"
+   ],
+   [
+    "共享单车",
+    "shared bikes"
+   ],
+   [
+    "城市治理",
+    "urban governance"
+   ],
+   [
+    "海绵城市",
+    "sponge city"
+   ],
+   [
+    "城市规划",
+    "urban planning"
+   ],
+   [
+    "现代化都市",
+    "modern metropolis"
+   ],
+   [
+    "历史文化名城",
+    "historic and cultural city"
+   ],
+   [
+    "城市扩张",
+    "urban sprawl"
+   ],
+   [
+    "宜居城市",
+    "livable city"
+   ],
+   [
+    "城乡一体化",
+    "urban-rural integration"
+   ],
+   [
+    "地标建筑",
+    "landmark building"
+   ],
+   [
+    "城市更新",
+    "urban renewal"
+   ]
+  ]
+ },
+ {
+  "id": "environment",
+  "name": "环境风景类",
+  "items": [
+   [
+    "可持续发展",
+    "sustainable development"
+   ],
+   [
+    "环境保护",
+    "environmental protection"
+   ],
+   [
+    "生态平衡",
+    "ecological balance"
+   ],
+   [
+    "节能减排",
+    "energy conservation and emission reduction"
+   ],
+   [
+    "可再生能源",
+    "renewable energy"
+   ],
+   [
+    "空气污染",
+    "air pollution"
+   ],
+   [
+    "垃圾分类",
+    "waste classification"
+   ],
+   [
+    "自然保护区",
+    "nature reserve"
+   ],
+   [
+    "文化遗产",
+    "cultural heritage"
+   ],
+   [
+    "世界文化遗产",
+    "World Cultural Heritage"
+   ],
+   [
+    "自然风光",
+    "natural scenery"
+   ],
+   [
+    "风景名胜",
+    "scenic spots"
+   ],
+   [
+    "历史古迹",
+    "historical sites"
+   ],
+   [
+    "旅游资源",
+    "tourism resources"
+   ],
+   [
+    "生态文明",
+    "ecological civilization"
+   ],
+   [
+    "生态旅游",
+    "eco-tourism"
+   ],
+   [
+    "碳达峰、碳中和",
+    "peak carbon emissions and carbon neutrality"
+   ]
+  ]
+ }
+];
+var SENTENCES = [
+ {
+  "cat": "city",
+  "cn": "科学合理的城市规划离不开完善的基础设施和便捷的公共交通。",
+  "chunks": [
+   "Scientific and sound urban planning",
+   "is inseparable from",
+   "well-developed infrastructure",
+   "and convenient public transport"
+  ],
+  "full": "Scientific and sound urban planning is inseparable from well-developed infrastructure and convenient public transport.",
+  "keys": [
+   [
+    "城市规划",
+    "urban planning"
+   ],
+   [
+    "基础设施",
+    "infrastructure"
+   ],
+   [
+    "公共交通",
+    "public transport"
+   ]
+  ]
+ },
+ {
+  "cat": "city",
+  "cn": "许多城市正在建设智慧城市，以提高城市治理水平、改善居民生活。",
+  "chunks": [
+   "Many cities are building smart cities",
+   "to improve urban governance",
+   "and make residents' lives better"
+  ],
+  "full": "Many cities are building smart cities to improve urban governance and make residents' lives better.",
+  "keys": [
+   [
+    "智慧城市",
+    "smart city"
+   ],
+   [
+    "城市治理",
+    "urban governance"
+   ]
+  ]
+ },
+ {
+  "cat": "city",
+  "cn": "高速铁路和地铁等基础设施的完善，使城市之间的联系更加紧密。",
+  "chunks": [
+   "The improvement of infrastructure",
+   "such as high-speed railways and subways",
+   "has brought cities closer to each other"
+  ],
+  "full": "The improvement of infrastructure such as high-speed railways and subways has brought cities closer to each other.",
+  "keys": [
+   [
+    "基础设施",
+    "infrastructure"
+   ]
+  ]
+ },
+ {
+  "cat": "culture",
+  "cn": "中国有悠久的历史和丰富的传统文化，剪纸、书法、京剧等都是宝贵的非物质文化遗产。",
+  "chunks": [
+   "China has a long history and rich traditional culture",
+   "and paper-cutting, calligraphy and Peking Opera",
+   "are all valuable intangible cultural heritage"
+  ],
+  "full": "China has a long history and rich traditional culture, and paper-cutting, calligraphy and Peking Opera are all valuable intangible cultural heritage.",
+  "keys": [
+   [
+    "传统文化",
+    "traditional culture"
+   ],
+   [
+    "剪纸",
+    "paper-cutting"
+   ],
+   [
+    "书法",
+    "calligraphy"
+   ],
+   [
+    "京剧",
+    "Peking Opera"
+   ],
+   [
+    "非物质文化遗产",
+    "intangible cultural heritage"
+   ]
+  ]
+ },
+ {
+  "cat": "culture",
+  "cn": "茶文化是中国饮食文化的重要组成部分，也促进了中外文化交流。",
+  "chunks": [
+   "Tea culture is an important part of Chinese food culture",
+   "and it has also promoted",
+   "cultural exchange between China and other countries"
+  ],
+  "full": "Tea culture is an important part of Chinese food culture and it has also promoted cultural exchange between China and other countries.",
+  "keys": [
+   [
+    "茶文化",
+    "tea culture"
+   ],
+   [
+    "饮食文化",
+    "food culture"
+   ],
+   [
+    "文化交流",
+    "cultural exchange"
+   ]
+  ]
+ },
+ {
+  "cat": "culture",
+  "cn": "中国的传统节日承载着丰富的文化内涵，反映了人们对美好生活的向往。",
+  "chunks": [
+   "Traditional Chinese festivals",
+   "carry rich cultural connotations",
+   "and reflect",
+   "people's yearning for a better life"
+  ],
+  "full": "Traditional Chinese festivals carry rich cultural connotations and reflect people's yearning for a better life.",
+  "keys": [
+   [
+    "传统节日",
+    "traditional festivals"
+   ]
+  ]
+ },
+ {
+  "cat": "environment",
+  "cn": "为了保护环境，许多国家开始推广垃圾分类、发展可再生能源。",
+  "chunks": [
+   "In order to protect the environment",
+   "many countries have started to promote waste classification",
+   "and develop renewable energy"
+  ],
+  "full": "In order to protect the environment, many countries have started to promote waste classification and develop renewable energy.",
+  "keys": [
+   [
+    "环境保护",
+    "environmental protection"
+   ],
+   [
+    "垃圾分类",
+    "waste classification"
+   ],
+   [
+    "可再生能源",
+    "renewable energy"
+   ]
+  ]
+ },
+ {
+  "cat": "environment",
+  "cn": "可持续发展要求我们在发展经济的同时保护自然风光和历史古迹。",
+  "chunks": [
+   "Sustainable development",
+   "requires us to protect natural scenery and historical sites",
+   "while developing the economy"
+  ],
+  "full": "Sustainable development requires us to protect natural scenery and historical sites while developing the economy.",
+  "keys": [
+   [
+    "可持续发展",
+    "sustainable development"
+   ],
+   [
+    "自然风光",
+    "natural scenery"
+   ],
+   [
+    "历史古迹",
+    "historical sites"
+   ]
+  ]
+ },
+ {
+  "cat": "culture",
+  "cn": "剪纸、书法等传统手工艺体现了中国人的智慧，是宝贵的民俗文化。",
+  "chunks": [
+   "Traditional handicrafts such as paper-cutting and calligraphy",
+   "reflect the wisdom of the Chinese people",
+   "and are a valuable part of folk culture"
+  ],
+  "full": "Traditional handicrafts such as paper-cutting and calligraphy reflect the wisdom of the Chinese people and are a valuable part of folk culture.",
+  "keys": [
+   [
+    "传统手工艺",
+    "traditional handicrafts"
+   ],
+   [
+    "民俗文化",
+    "folk culture"
+   ]
+  ]
+ },
+ {
+  "cat": "city",
+  "cn": "城市更新让许多老旧社区焕发了新的活力。",
+  "chunks": [
+   "Urban renewal",
+   "has brought new life to",
+   "many old communities"
+  ],
+  "full": "Urban renewal has brought new life to many old communities.",
+  "keys": [
+   [
+    "城市更新",
+    "urban renewal"
+   ]
+  ]
+ },
+ {
+  "cat": "environment",
+  "cn": "发展生态旅游既能保护自然风光，也能带动当地经济。",
+  "chunks": [
+   "Developing eco-tourism",
+   "can both protect natural scenery",
+   "and boost the local economy"
+  ],
+  "full": "Developing eco-tourism can both protect natural scenery and boost the local economy.",
+  "keys": [
+   [
+    "生态旅游",
+    "eco-tourism"
+   ],
+   [
+    "自然风光",
+    "natural scenery"
+   ]
+  ]
+ }
+];
+var ARTICLES = [
+ {
+  "id": "culture",
+  "title": "中国的传统节日与文化",
+  "cats": [
+   "culture"
+  ],
+  "sentences": [
+   [
+    "中国有许多传统节日，它们承载着丰富的文化内涵。",
+    "China has many traditional festivals, which carry rich cultural connotations."
+   ],
+   [
+    "春节是最重要的传统节日，家人会聚在一起庆祝。",
+    "The Spring Festival is the most important traditional festival, when family members get together to celebrate."
+   ],
+   [
+    "剪纸、书法和京剧都是宝贵的非物质文化遗产。",
+    "Paper-cutting, calligraphy and Peking Opera are all valuable intangible cultural heritage."
+   ],
+   [
+    "这些传统手工艺体现了中国人的智慧和审美。",
+    "These traditional handicrafts reflect the wisdom and taste of the Chinese people."
+   ],
+   [
+    "近年来，越来越多的年轻人开始学习传统文化，文化自信不断增强。",
+    "In recent years, more and more young people have begun to learn traditional culture, and cultural confidence has been growing."
+   ],
+   [
+    "茶文化和饮食文化也是中国文化的重要组成部分。",
+    "Tea culture and food culture are also important parts of Chinese culture."
+   ],
+   [
+    "通过文化交流，中国传统文化正在走向世界。",
+    "Through cultural exchange, traditional Chinese culture is going global."
+   ]
+  ]
+ },
+ {
+  "id": "green-city",
+  "title": "绿色城市与可持续发展",
+  "cats": [
+   "city",
+   "environment"
+  ],
+  "sentences": [
+   [
+    "随着城市化进程加快，城市规划变得更加重要。",
+    "As urbanization speeds up, urban planning has become more important."
+   ],
+   [
+    "许多城市正在建设智慧城市，以改善公共交通和基础设施。",
+    "Many cities are building smart cities to improve public transport and infrastructure."
+   ],
+   [
+    "共享单车和轨道交通为居民提供了更加绿色的出行方式。",
+    "Shared bikes and rail transit provide residents with greener ways to travel."
+   ],
+   [
+    "为了环境保护，各地开始推广垃圾分类和可再生能源。",
+    "For environmental protection, many places have started to promote waste classification and renewable energy."
+   ],
+   [
+    "城市更新让老旧社区焕发新的活力，也改善了居民的生活质量。",
+    "Urban renewal has brought new life to old communities and improved residents' quality of life."
+   ],
+   [
+    "发展生态旅游既能保护自然风光，也能带动当地经济。",
+    "Developing eco-tourism can both protect natural scenery and boost the local economy."
+   ],
+   [
+    "可持续发展要求我们在发展经济的同时保护历史古迹和自然环境。",
+    "Sustainable development requires us to protect historical sites and the natural environment while developing the economy."
+   ]
+  ]
+ }
+];
+var PAGE_ID = "part1";
+var SALE_TOKEN = "__SALE_TOKEN__";
+
+/* ---------- 数据展开 ---------- */
+var ALL = [];
+CATS.forEach(function(cat, ci){
+  cat.items.forEach(function(pair, ii){
+    ALL.push({ id: ALL.length, cn: pair[0], en: pair[1], catId: cat.id, catName: cat.name, ci: ci, no: ii + 1 });
+  });
+});
+
+var state = {
+  cat: "random",
+  round: [],
+  matched: {},
+  selectedCN: null,
+  selectedEN: null,
+  wrongThisRound: 0,
+  totalMatched: 0,
+  totalWrong: 0,
+  lock: false,
+  recent: []
+};
+
+function $(id){ return document.getElementById(id); }
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function toast(msg){
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._tm);
+  t._tm = setTimeout(function(){ t.classList.remove("show"); }, 1900);
+}
+function poolFor(catId){
+  if (catId === "random") return ALL.slice();
+  return ALL.filter(function(x){ return x.catId === catId; });
+}
+
+/* ---------- 类别筛选 ---------- */
+function renderChips(container, active, onPick, allLabel){
+  container.innerHTML = "";
+  var first = document.createElement("button");
+  first.className = "chip" + (active === "random" ? " active" : "");
+  first.textContent = allLabel;
+  first.dataset.cat = "random";
+  first.addEventListener("click", function(){ onPick("random"); });
+  container.appendChild(first);
+
+  CATS.forEach(function(cat){
+    var b = document.createElement("button");
+    b.className = "chip" + (active === cat.id ? " active" : "");
+    b.textContent = cat.name.replace("类", "");
+    b.dataset.cat = cat.id;
+    b.addEventListener("click", function(){ onPick(cat.id); });
+    container.appendChild(b);
+  });
+}
+
+/* ---------- 组合配对 ---------- */
+function pickRound(){
+  var pool = poolFor(state.cat);
+  var fresh = pool.filter(function(x){ return state.recent.indexOf(x.id) === -1; });
+  if (fresh.length < 5) fresh = pool;
+  var picked = shuffle(fresh).slice(0, 5);
+  state.recent = picked.map(function(x){ return x.id; }).concat(state.recent).slice(0, 20);
+  return picked;
+}
+
+function newRound(){
+  state.round = pickRound();
+  state.matched = {};
+  state.selectedCN = null;
+  state.selectedEN = null;
+  state.wrongThisRound = 0;
+  state.lock = false;
+  state.roundToken = (state.roundToken || 0) + 1;
+  renderMatch();
+  updateBar();
+}
+
+function renderMatch(){
+  var cnCol = $("mcolCN"), enCol = $("mcolEN");
+  cnCol.innerHTML = ""; enCol.innerHTML = "";
+
+  shuffle(state.round).forEach(function(item){
+    var d = document.createElement("div");
+    d.className = "mcard";
+    d.dataset.id = item.id;
+    d.dataset.side = "cn";
+    d.textContent = item.cn;
+    if (state.matched[item.id]) d.classList.add("matched");
+    if (state.selectedCN === item.id) d.classList.add("sel");
+    cnCol.appendChild(d);
+  });
+  shuffle(state.round).forEach(function(item){
+    var d = document.createElement("div");
+    d.className = "mcard en";
+    d.dataset.id = item.id;
+    d.dataset.side = "en";
+    d.textContent = item.en;
+    if (state.matched[item.id]) d.classList.add("matched");
+    if (state.selectedEN === item.id) d.classList.add("sel");
+    enCol.appendChild(d);
+  });
+}
+
+function updateBar(){
+  var done = Object.keys(state.matched).length;
+  $("roundInfo").textContent = "本轮 " + done + " / 5";
+  $("totalInfo").textContent = "累计配对 " + state.totalMatched + " · 点错 " + state.totalWrong;
+  $("barfill").style.width = (done / 5 * 100) + "%";
+}
+
+function findCard(id, side){
+  var sel = '.mcard[data-id="' + id + '"][data-side="' + side + '"]';
+  return document.querySelector(sel);
+}
+
+function handleTap(el){
+  if (state.lock || el.classList.contains("matched")) return;
+  var id = Number(el.dataset.id);
+  var side = el.dataset.side;
+
+  if (side === "cn") {
+    if (state.selectedCN === id) { state.selectedCN = null; el.classList.remove("sel"); return; }
+    state.selectedCN = id;
+    document.querySelectorAll('.mcard[data-side="cn"].sel').forEach(function(x){ x.classList.remove("sel"); });
+    el.classList.add("sel");
+  } else {
+    if (state.selectedEN === id) { state.selectedEN = null; el.classList.remove("sel"); return; }
+    state.selectedEN = id;
+    document.querySelectorAll('.mcard[data-side="en"].sel').forEach(function(x){ x.classList.remove("sel"); });
+    el.classList.add("sel");
+  }
+
+  if (state.selectedCN !== null && state.selectedEN !== null) {
+    var cnId = state.selectedCN, enId = state.selectedEN;
+    if (cnId === enId) {
+      state.matched[cnId] = true;
+      state.totalMatched++;
+      addStat("pairs");
+      var cnCard = findCard(cnId, "cn"), enCard = findCard(cnId, "en");
+      if (cnCard) { cnCard.classList.remove("sel"); cnCard.classList.add("matched"); }
+      if (enCard) { enCard.classList.remove("sel"); enCard.classList.add("matched"); }
+      state.selectedCN = null; state.selectedEN = null;
+      updateBar();
+      if (Object.keys(state.matched).length === 5) {
+        state.lock = true;
+        toast(state.wrongThisRound === 0 ? "🎉 全对！下一组" : "本轮完成，点错 " + state.wrongThisRound + " 次");
+        var token = state.roundToken;
+        setTimeout(function(){ if (state.roundToken === token) newRound(); }, 1100);
+      }
+    } else {
+      state.totalWrong++;
+      state.wrongThisRound++;
+      addStat("wrong");
+      state.lock = true;
+      var a = findCard(cnId, "cn"), b = findCard(enId, "en");
+      if (a) a.classList.add("miss");
+      if (b) b.classList.add("miss");
+      updateBar();
+      setTimeout(function(){
+        if (a) { a.classList.remove("miss", "sel"); }
+        if (b) { b.classList.remove("miss", "sel"); }
+        state.selectedCN = null; state.selectedEN = null;
+        state.lock = false;
+      }, 450);
+    }
+  }
+}
+
+document.querySelector(".match").addEventListener("click", function(e){
+  var el = e.target.closest(".mcard");
+  if (el) handleTap(el);
+});
+
+$("btnShuffle").addEventListener("click", function(){
+  if (state.lock) return;
+  newRound();
+  toast("已换一组");
+});
+
+/* ---------- 词卡 ---------- */
+var cardCat = "random";
+function renderCards(catId){
+  cardCat = catId;
+  renderChips($("cardChips"), cardCat, function(c){ renderCards(c); }, "全部");
+  var items = poolFor(catId);
+  var grid = $("cardsGrid");
+  grid.innerHTML = "";
+  $("cardsTip").textContent = "共 " + items.length + " 张 · 点一下翻面，先想中文再翻英文";
+  items.forEach(function(item){
+    var fc = document.createElement("div");
+    fc.className = "fc";
+    var inner = document.createElement("div");
+    inner.className = "inner";
+    var front = document.createElement("div");
+    front.className = "face front";
+    front.innerHTML = item.cn + "<small>点一下看英文</small>";
+    var back = document.createElement("div");
+    back.className = "face back en";
+    back.innerHTML = item.en + "<small>再点返回</small>";
+    inner.appendChild(front);
+    inner.appendChild(back);
+    fc.appendChild(inner);
+    fc.addEventListener("click", function(){ fc.classList.toggle("flip"); });
+    grid.appendChild(fc);
+  });
+}
+
+/* ---------- 汇总 / 检索 ---------- */
+function renderList(query){
+  var q = (query || "").trim().toLowerCase();
+  var wrap = $("listWrap");
+  wrap.innerHTML = "";
+  var total = 0;
+  var secs = [];
+  CATS.forEach(function(cat, ci){
+    var items = cat.items.filter(function(pair){
+      if (!q) return true;
+      return pair[0].toLowerCase().indexOf(q) !== -1 || pair[1].toLowerCase().indexOf(q) !== -1;
+    });
+    if (!items.length) return;
+    total += items.length;
+    var sec = document.createElement("div");
+    sec.className = "sec";
+    var head = document.createElement("div");
+    head.className = "sec-head";
+    head.innerHTML = '<h2>' + (ci + 1) + '. ' + cat.name + '</h2><span class="cnt">' + items.length + ' 条</span>';
+    sec.appendChild(head);
+    items.forEach(function(pair){
+      var idx = cat.items.indexOf(pair) + 1;
+      var row = document.createElement("div");
+      row.className = "row";
+      var num = document.createElement("div"); num.className = "num"; num.textContent = idx;
+      var cn = document.createElement("div"); cn.className = "cn"; cn.textContent = pair[0];
+      var en = document.createElement("div"); en.className = "en en"; en.textContent = pair[1];
+      row.appendChild(num); row.appendChild(cn); row.appendChild(en);
+      sec.appendChild(row);
+    });
+    wrap.appendChild(sec);
+    secs.push(sec);
+  });
+  if (!total) {
+    var tip = document.createElement("div");
+    tip.className = "empty-tip";
+    tip.textContent = "没找到相关表达，换个关键词试试";
+    wrap.appendChild(tip);
+  }
+}
+
+$("search").addEventListener("input", function(e){ renderList(e.target.value); });
+$("clearSearch").addEventListener("click", function(){ $("search").value = ""; renderList(""); $("search").focus(); });
+
+
+/* ---------- 拼句练习 ---------- */
+var SENT = SENTENCES.map(function(s, i){ s.id = i; return s; });
+var sState = { cat: "random", list: [], idx: 0, chosen: [], checked: false, correct: 0, answered: 0, order: [] };
+
+function sCatName(catId){
+  for (var i = 0; i < CATS.length; i++) if (CATS[i].id === catId) return CATS[i].name;
+  return "";
+}
+function sPoolList(catId){
+  if (catId === "random") return SENT.slice();
+  return SENT.filter(function(x){ return x.cat === catId; });
+}
+function sCurrent(){ return sState.list[sState.idx]; }
+function sStart(catId){
+  sState.cat = catId;
+  sState.list = shuffle(sPoolList(catId));
+  sState.idx = 0;
+  sState.correct = 0;
+  sState.answered = 0;
+  $("sDone").hidden = true;
+  $("sPlayArea").hidden = false;
+  renderChips($("sChips"), catId, sStart, "全部");
+  sRender();
+}
+function sChunkEl(id, pos, inTray){
+  var item = sCurrent();
+  var el = document.createElement("div");
+  el.className = "chunk en";
+  el.dataset.id = id;
+  el.textContent = item.chunks[id];
+  if (inTray) {
+    el.classList.add("in-tray");
+    el.dataset.pos = String(pos + 1);
+    if (sState.checked) el.classList.add(id === pos ? "correct" : "wrong");
+  }
+  return el;
+}
+function sRenderTray(){
+  var tray = $("sTray");
+  tray.innerHTML = "";
+  if (!sState.chosen.length) {
+    tray.classList.remove("has");
+    var d = document.createElement("div");
+    d.className = "empty";
+    d.textContent = "点击下面的词块，按正确语序拼成译文";
+    tray.appendChild(d);
+    return;
+  }
+  tray.classList.add("has");
+  sState.chosen.forEach(function(id, pos){ tray.appendChild(sChunkEl(id, pos, true)); });
+}
+function sRenderPool(){
+  var pool = $("sPool");
+  pool.innerHTML = "";
+  sState.order.forEach(function(id){
+    if (sState.chosen.indexOf(id) !== -1) return;
+    pool.appendChild(sChunkEl(id, 0, false));
+  });
+  if (!pool.children.length) {
+    var d = document.createElement("div");
+    d.className = "empty";
+    d.textContent = "词块都用完了，点「检查」看看拼得对不对";
+    pool.appendChild(d);
+  }
+}
+function sUpdateCheck(){
+  var item = sCurrent();
+  if (!item) return;
+  if (sState.chosen.length === item.chunks.length) $("sCheck").classList.remove("off");
+  else $("sCheck").classList.add("off");
+}
+function sRender(){
+  var item = sCurrent();
+  if (!item) { sShowDone(); return; }
+  sState.chosen = [];
+  sState.checked = false;
+  sState.order = shuffle(item.chunks.map(function(_, i){ return i; }));
+  $("sQidx").textContent = "第 " + (sState.idx + 1) + " / " + sState.list.length + " 题";
+  $("sScore").textContent = "正确 " + sState.correct + " · 已答 " + sState.answered;
+  $("sBarfill").style.width = (sState.idx / sState.list.length * 100) + "%";
+  $("sTag").textContent = sCatName(item.cat);
+  $("sCn").textContent = item.cn;
+  $("sResult").hidden = true;
+  $("sResult").innerHTML = "";
+  $("sCheck").style.display = "";
+  $("sHint").style.display = "";
+  sRenderTray();
+  sRenderPool();
+  sUpdateCheck();
+}
+$("sPool").addEventListener("click", function(e){
+  var el = e.target.closest(".chunk");
+  if (!el || sState.checked) return;
+  var id = Number(el.dataset.id);
+  if (sState.chosen.indexOf(id) !== -1) return;
+  sState.chosen.push(id);
+  sRenderTray(); sRenderPool(); sUpdateCheck();
+});
+$("sTray").addEventListener("click", function(e){
+  var el = e.target.closest(".chunk");
+  if (!el || sState.checked) return;
+  var id = Number(el.dataset.id);
+  sState.chosen = sState.chosen.filter(function(x){ return x !== id; });
+  sRenderTray(); sRenderPool(); sUpdateCheck();
+});
+$("sClear").addEventListener("click", function(){
+  if (sState.checked) { sRetryCurrent(); return; }
+  sState.chosen = [];
+  sRenderTray(); sRenderPool(); sUpdateCheck();
+});
+$("sHint").addEventListener("click", function(){
+  if (sState.checked) return;
+  var item = sCurrent();
+  if (!item) return;
+  var need = sState.chosen.length;
+  if (need >= item.chunks.length) { toast("已经拼完了，直接点「检查」"); return; }
+  var el = document.querySelector('#sPool .chunk[data-id="' + need + '"]');
+  if (!el) return;
+  el.classList.add("hint");
+  var txt = el.textContent;
+  toast("下一个该是：「" + (txt.length > 24 ? txt.slice(0, 24) + "…" : txt) + "」");
+  setTimeout(function(){ el.classList.remove("hint"); }, 2800);
+});
+$("sCheck").addEventListener("click", function(){
+  if (sState.checked) return;
+  var item = sCurrent();
+  if (!item) return;
+  if (sState.chosen.length !== item.chunks.length) {
+    toast("还有词块没拼上，先把它们都用完");
+    var tr = $("sTray");
+    tr.classList.remove("shake");
+    void tr.offsetWidth;
+    tr.classList.add("shake");
+    setTimeout(function(){ tr.classList.remove("shake"); }, 360);
+    return;
+  }
+  sState.checked = true;
+  sState.answered++;
+  var ok = sState.chosen.every(function(id, pos){ return id === pos; });
+  if (ok) { sState.correct++; addStat("sentences"); } else { addStat("wrong"); }
+  $("sScore").textContent = "正确 " + sState.correct + " · 已答 " + sState.answered;
+  $("sBarfill").style.width = ((sState.idx + 1) / sState.list.length * 100) + "%";
+  $("sHint").style.display = "none";
+  $("sCheck").style.display = "none";
+  sRenderTray();
+  sShowResult(ok);
+});
+function sShowResult(ok){
+  var item = sCurrent();
+  var keys = item.keys.map(function(kv){
+    return '<div class="kv"><b>' + kv[0] + '</b><span>' + kv[1] + '</span></div>';
+  }).join("");
+  var r = $("sResult");
+  r.className = "result" + (ok ? "" : " bad");
+  r.innerHTML =
+    '<p class="verdict ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ 拼对了" : "✗ 语序不对，按下面这个记") + '</p>' +
+    '<div class="slabel">参考译文</div>' +
+    '<p class="full">' + item.full + '</p>' +
+    '<div class="keys-title">关键表达</div>' +
+    '<div class="keys">' + keys + '</div>';
+  var btnRow = document.createElement("div");
+  btnRow.className = "rbtns";
+  var retry = document.createElement("button");
+  retry.className = "btn ghost";
+  retry.textContent = "重新拼一遍";
+  retry.addEventListener("click", sRetryCurrent);
+  var next = document.createElement("button");
+  next.className = "btn primary";
+  next.textContent = sState.idx === sState.list.length - 1 ? "看看成绩 →" : "下一题 →";
+  next.addEventListener("click", sNext);
+  btnRow.appendChild(retry);
+  btnRow.appendChild(next);
+  r.appendChild(btnRow);
+  r.hidden = false;
+  sState.lastOk = ok;
+}
+function sRetryCurrent(){
+  if (!sState.checked) return;
+  sState.answered = Math.max(0, sState.answered - 1);
+  if (sState.lastOk) sState.correct = Math.max(0, sState.correct - 1);
+  sState.checked = false;
+  sState.chosen = [];
+  $("sScore").textContent = "正确 " + sState.correct + " · 已答 " + sState.answered;
+  $("sBarfill").style.width = (sState.idx / sState.list.length * 100) + "%";
+  var r = $("sResult");
+  r.hidden = true;
+  r.innerHTML = "";
+  $("sCheck").style.display = "";
+  $("sHint").style.display = "";
+  sRenderTray();
+  sRenderPool();
+  sUpdateCheck();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function sNext(){
+  sState.idx++;
+  if (sState.idx >= sState.list.length) { sShowDone(); return; }
+  sRender();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function sShowDone(){
+  $("sPlayArea").hidden = true;
+  $("sDone").hidden = false;
+  var rate = sState.answered ? Math.round(sState.correct / sState.answered * 100) : 0;
+  var emoji = rate === 100 ? "🏆" : rate >= 60 ? "🎉" : "💪";
+  var word = rate === 100 ? "全对，这些句式已经记住了" :
+             rate >= 60 ? "不错，错的句子再拼一遍记得最牢" :
+             "先看「词卡速记」过一遍表达，再回来拼";
+  $("sDone").innerHTML =
+    '<div class="emoji">' + emoji + '</div>' +
+    '<h2>本轮完成</h2>' +
+    '<div class="big">' + rate + '%</div>' +
+    '<p>答对 ' + sState.correct + ' / ' + sState.answered + ' 题 · ' + word + '</p>' +
+    '<button class="btn primary" id="sRetry">再拼一轮</button>' +
+    '<button class="btn ghost" id="sBurnBtn" style="width:100%;margin-top:8px">我都记住了 → 引爆链接</button>';
+  $("sRetry").addEventListener("click", function(){ sStart(sState.cat); });
+  var sb = $("sBurnBtn");
+  if (sb) sb.addEventListener("click", openBurn);
+}
+
+
+/* ---------- 总文章 ---------- */
+var aIdx = 0, aMode = "both";
+var EN2CN = {};
+ALL.forEach(function(x){ var k = x.en.toLowerCase(); if (!(k in EN2CN)) EN2CN[k] = x.cn; });
+var A_PHRASES = Object.keys(EN2CN).sort(function(a, b){ return b.length - a.length; });
+
+function escHtml(s){
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function escAttr(s){ return escHtml(s).replace(/"/g, "&quot;"); }
+function highlightEn(text){
+  var lower = text.toLowerCase(), spans = [];
+  for (var i = 0; i < A_PHRASES.length; i++) {
+    var p = A_PHRASES[i], from = 0, idx;
+    while ((idx = lower.indexOf(p, from)) !== -1) {
+      var st = idx, ed = idx + p.length, free = true;
+      for (var j = 0; j < spans.length; j++) {
+        if (!(ed <= spans[j][0] || st >= spans[j][1])) { free = false; break; }
+      }
+      if (free) spans.push([st, ed, p]);
+      from = idx + 1;
+    }
+  }
+  spans.sort(function(a, b){ return a[0] - b[0]; });
+  var out = "", pos = 0;
+  spans.forEach(function(sp){
+    out += escHtml(text.slice(pos, sp[0]));
+    out += '<span class="mk" data-cn="' + escAttr(EN2CN[sp[2]]) + '">' + escHtml(text.slice(sp[0], sp[1])) + '</span>';
+    pos = sp[1];
+  });
+  return out + escHtml(text.slice(pos));
+}
+
+function aRenderChips(){
+  var box = $("aChips");
+  box.innerHTML = "";
+  ARTICLES.forEach(function(a, i){
+    var b = document.createElement("button");
+    b.className = "chip" + (i === aIdx ? " active" : "");
+    b.textContent = a.title;
+    b.addEventListener("click", function(){
+      aIdx = i;
+      aRenderChips();
+      aRender();
+      window.scrollTo({ top: 0 });
+    });
+    box.appendChild(b);
+  });
+}
+
+function aRender(){
+  var art = ARTICLES[aIdx];
+  if (!art) return;
+  $("aTitle").textContent = art.title;
+  var body = $("aBody");
+  body.innerHTML = "";
+  art.sentences.forEach(function(pair){
+    var blk = document.createElement("div");
+    blk.className = "ablk";
+    var cn = document.createElement("p");
+    cn.className = "acn";
+    cn.textContent = pair[0];
+    var en = document.createElement("p");
+    en.className = "aen";
+    en.innerHTML = highlightEn(pair[1]);
+    var peek = document.createElement("button");
+    peek.className = "peek";
+    peek.textContent = "显示英文";
+    peek.addEventListener("click", function(){ blk.classList.add("revealed"); });
+    blk.appendChild(cn);
+    blk.appendChild(en);
+    blk.appendChild(peek);
+    body.appendChild(blk);
+  });
+  setMode(aMode);
+}
+
+function setMode(mode){
+  aMode = mode;
+  document.body.classList.remove("mode-both", "mode-cn", "mode-en");
+  document.body.classList.add("mode-" + mode);
+  document.querySelectorAll("#aModes .chip").forEach(function(b){ b.classList.toggle("active", b.dataset.mode === mode); });
+  document.querySelectorAll(".ablk").forEach(function(b){ b.classList.remove("revealed"); });
+}
+
+document.querySelectorAll("#aModes .chip").forEach(function(btn){
+  btn.addEventListener("click", function(){ setMode(btn.dataset.mode); });
+});
+
+$("aBody").addEventListener("click", function(e){
+  var mk = e.target.closest(".mk");
+  if (mk) toast("「" + mk.textContent + "」= " + mk.dataset.cn);
+});
+
+function aInit(){
+  if (!ARTICLES || !ARTICLES.length) {
+    var tab = document.querySelector('.tab[data-tab="article"]');
+    if (tab) tab.style.display = "none";
+    return;
+  }
+  aRenderChips();
+  aRender();
+}
+
+
+/* ---------- 引爆链接（本机生效的毕业功能） ---------- */
+var BURN_KEY = "cet4_burned:" + PAGE_ID, STAT_KEY = "cet4_stats:" + PAGE_ID;
+function lsGet(k, d){
+  try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; }
+}
+function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function lsDel(k){ try { localStorage.removeItem(k); } catch (e) {} }
+
+function statsNow(){ return lsGet(STAT_KEY, { pairs: 0, sentences: 0, wrong: 0, since: Date.now() }); }
+function addStat(key, n){
+  var st = statsNow();
+  st[key] = (st[key] || 0) + (n || 1);
+  lsSet(STAT_KEY, st);
+  return st;
+}
+function dateStr(){
+  var d = new Date();
+  return d.getFullYear() + "." + ("0" + (d.getMonth() + 1)).slice(-2) + "." + ("0" + d.getDate()).slice(-2);
+}
+function fillBurned(b){
+  var st = b.stats || {};
+  $("burnedSub").textContent = "谢谢你把它们背完了 · " + (b.date || dateStr());
+  $("burnedStats").innerHTML =
+    "配对正确 <b>" + (st.pairs || 0) + "</b> 对<br>" +
+    "句子拼对 <b>" + (st.sentences || 0) + "</b> 句<br>" +
+    "总共练习 <b>" + ((st.pairs || 0) + (st.sentences || 0)) + "</b> 次";
+}
+function showBurned(){
+  var b = lsGet(BURN_KEY, null);
+  if (!b) return false;
+  var app = document.querySelector(".app");
+  if (app) app.style.display = "none";
+  $("burnedScreen").hidden = false;
+  fillBurned(b);
+  return true;
+}
+function isSoldMode(){
+  return typeof SALE_TOKEN === "string" && SALE_TOKEN.length > 5 && SALE_TOKEN.indexOf("__") !== 0;
+}
+function openBurn(){
+  if (isSoldMode()) {
+    $("burnNote").textContent = "引爆后这条购买链接会在服务器上直接作废：换设备、换浏览器、把链接发给别人，都打不开。已经下载的 PDF 不受影响。";
+  }
+  $("burnModal").hidden = false;
+}
+function closeBurn(){ $("burnModal").hidden = true; resetBurnTaps(); }
+function paintBurned(b){
+  $("burnModal").hidden = true;
+  resetBurnTaps();
+  var app = document.querySelector(".app");
+  if (app) app.style.display = "none";
+  $("burnedScreen").hidden = false;
+  if (isSoldMode()) {
+    var tip = $("burnedTip");
+    if (tip) tip.textContent = "这条购买链接已经在服务器上作废，换设备也无法打开。已下载的 PDF 仍可使用。";
+  }
+  fillBurned(b);
+  window.scrollTo({ top: 0 });
+}
+function doLocalBurn(){
+  var b = { date: dateStr(), stats: statsNow(), ts: Date.now() };
+  lsSet(BURN_KEY, b);
+  paintBurned(b);
+}
+function burnServer(){
+  toast("正在引爆…");
+  fetch("/api/burn", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ token: SALE_TOKEN })
+  }).then(function(res){ return res.json(); }).then(function(d){
+    if (!d || !d.ok) throw new Error((d && d.error) || "failed");
+    doLocalBurn();
+  }).catch(function(){
+    toast("网络有点问题，没引爆成功，稍后再试");
+  });
+}
+function burnNow(){
+  if (isSoldMode()) burnServer(); else doLocalBurn();
+}
+
+var BURN_TAPS_NEEDED = 10;
+var burnTaps = 0;
+var burnTapTimer = null;
+function updateBurnTaps(){
+  var txt = $("holdText"), fill = $("holdFill");
+  var left = BURN_TAPS_NEEDED - burnTaps;
+  if (txt) txt.textContent = burnTaps === 0 ? ("连点 " + BURN_TAPS_NEEDED + " 下引爆") : ("再点 " + left + " 下引爆");
+  if (fill) fill.style.width = (burnTaps / BURN_TAPS_NEEDED * 100) + "%";
+}
+function resetBurnTaps(){
+  burnTaps = 0;
+  clearTimeout(burnTapTimer);
+  burnTapTimer = null;
+  var fill = $("holdFill");
+  if (fill) {
+    fill.style.transition = "none";
+    fill.style.width = "0%";
+    setTimeout(function(){ fill.style.transition = "width .15s linear"; }, 30);
+  }
+  updateBurnTaps();
+}
+$("btnHold").addEventListener("click", function(){
+  burnTaps++;
+  updateBurnTaps();
+  clearTimeout(burnTapTimer);
+  burnTapTimer = setTimeout(function(){
+    if (burnTaps > 0 && burnTaps < BURN_TAPS_NEEDED) resetBurnTaps();
+  }, 6000);
+  if (burnTaps >= BURN_TAPS_NEEDED) {
+    resetBurnTaps();
+    burnNow();
+  }
+});
+$("btnCancelBurn").addEventListener("click", closeBurn);
+$("burnModal").addEventListener("click", function(e){ if (e.target === $("burnModal")) closeBurn(); });
+$("btnOpenBurn").addEventListener("click", openBurn);
+
+/* 卖家自测用：链接加 ?reset=1 可解除引爆状态 */
+try {
+  if (/[?&]reset=1/.test(location.search)) {
+    lsDel(BURN_KEY);
+    lsDel(STAT_KEY);
+    lsDel("cet4_burned");
+    lsDel("cet4_stats");
+  }
+} catch (e) {}
+
+/* ---------- 标签页 ---------- */
+document.querySelectorAll(".tab").forEach(function(tab){
+  tab.addEventListener("click", function(){
+    document.querySelectorAll(".tab").forEach(function(t){ t.classList.remove("active"); });
+    document.querySelectorAll(".page").forEach(function(p){ p.classList.remove("active"); });
+    tab.classList.add("active");
+    $(tab.dataset.tab).classList.add("active");
+    window.scrollTo({ top: 0 });
+  });
+});
+
+/* ---------- 初始化 ---------- */
+function startPractice(catId){
+  state.cat = catId;
+  renderChips($("chips"), state.cat, function(c){ startPractice(c); }, "随机");
+  newRound();
+}
+
+if (!showBurned()) {
+  sStart("random");
+  startPractice("random");
+  renderCards("random");
+  renderList("");
+  aInit();
+}
+</script>
+</body>
+</html>
