@@ -49,6 +49,29 @@
   .chip:active{transform:scale(.97)}
 
   .tip{font-size:12px;color:var(--muted);margin:0 0 10px}
+
+  .download{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;
+    box-shadow:var(--shadow);margin-bottom:12px}
+  .dl-main{min-width:150px}
+  .dl-main b{display:block;font-size:13px;font-weight:600}
+  .dl-main span{font-size:11px;color:var(--muted)}
+  .dl-btns{display:flex;gap:7px;flex-wrap:wrap}
+  .dl-btns .chip{text-decoration:none;display:inline-block}
+  .dl-btns a.chip{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  .list-wrap{display:none;margin-bottom:18px}
+  .list-wrap.show{display:block}
+  .list-head{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 10px}
+  .list-head b{font-size:14px}
+  .list-head span{font-size:11.5px;color:var(--muted)}
+  .list-sec{margin-bottom:16px}
+  .list-sec h3{font-size:12px;color:var(--accent);margin:0 0 4px;font-weight:600;letter-spacing:.4px}
+  .list-row{display:flex;align-items:baseline;gap:8px;padding:5px 2px;border-bottom:1px dashed #ece6d9}
+  .list-row .num{width:28px;flex:none;font-size:10.5px;color:#b3ada0;text-align:right}
+  .list-row .wd{min-width:92px;flex:none;font-family:Georgia,"Times New Roman",serif;font-size:13.5px;color:#1f2b25}
+  .list-row .pos{flex:none;font-size:10px;color:var(--accent)}
+  .list-row .cn{flex:1;min-width:0;font-size:12px;color:#4a5751;line-height:1.45}
   .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   @media (min-width:560px){ .grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
 
@@ -147,9 +170,25 @@
     <button class="chip" id="btnRestart">重新刷新这一轮</button>
   </div>
 
+  <div class="download">
+    <div class="dl-main">
+      <b>📄 全套词汇 PDF</b>
+      <span>693 词按 1–700 顺序排版 · A4 共 4 页</span>
+    </div>
+    <div class="dl-btns">
+      <a class="chip" href="words.pdf" download>下载 PDF</a>
+      <button class="chip" id="btnList">按顺序看总表</button>
+    </div>
+  </div>
+
   <p class="tip" id="tip">点一下卡片翻面，先想中文再翻英文</p>
 
   <div class="grid" id="grid"></div>
+
+  <div class="list-wrap" id="listWrap">
+    <div class="list-head"><b>词汇总表 · 按编号顺序</b><span id="listCount"></span></div>
+    <div id="listBody"></div>
+  </div>
 
   <div class="footer">四级高频 700 词 · 共 <span id="total2">0</span> 个词条 · 左右滑动复习，点卡片翻面</div>
 </div>
@@ -179,6 +218,8 @@ const WORDS=[{"n":1,"w":"alter","p":"v.","c":"改变，改动"},{"n":2,"w":"burs
   var knownCount = 0;
   var order = [];             // array of numbers in current display order
   var saved = false;
+  var GROUP_STARTS = [1, 51, 98, 151, 201, 251, 301, 351, 401, 451, 501, 551, 601, 651];
+  var CN_NUM = ["一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四"];
 
   function byId(n){ for (var i=0;i<WORDS.length;i++) if (WORDS[i].n===n) return WORDS[i]; return null; }
   function ids(){ return WORDS.map(function(w){ return w.n; }); }
@@ -279,7 +320,7 @@ const WORDS=[{"n":1,"w":"alter","p":"v.","c":"改变，改动"},{"n":2,"w":"burs
     $("sKnown").textContent = knownCount;
     $("sTotal").textContent = TOTAL;
     var pct = TOTAL ? knownCount / TOTAL * 100 : 0;
-    var shown = pct >= 1 ? Math.round(pct) + "%" : pct.toFixed(1) + "%";
+    var shown = knownCount === 0 ? "0%" : (pct >= 1 ? Math.round(pct) + "%" : pct.toFixed(1) + "%");
     $("pct").textContent = shown;
     $("fill").style.width = pct + "%";
   }
@@ -307,6 +348,42 @@ const WORDS=[{"n":1,"w":"alter","p":"v.","c":"改变，改动"},{"n":2,"w":"burs
     else order.sort(function(a,b){ return a - b; });
     return order;
   }
+  function renderList(){
+    if ($("listBody").getAttribute("data-built")) return;
+    var body = $("listBody");
+    body.innerHTML = "";
+    for (var g = 0; g < GROUP_STARTS.length; g++){
+      var start = GROUP_STARTS[g];
+      var end = (g + 1 < GROUP_STARTS.length) ? GROUP_STARTS[g + 1] : 701;
+      var sec = document.createElement("div"); sec.className = "list-sec";
+      var h = document.createElement("h3");
+      h.textContent = "● 第" + CN_NUM[g] + "天 (Group " + (g + 1) + ")";
+      sec.appendChild(h);
+      for (var i = 0; i < WORDS.length; i++){
+        var w = WORDS[i];
+        if (w.n < start || w.n >= end) continue;
+        var row = document.createElement("div"); row.className = "list-row";
+        var num = document.createElement("span"); num.className = "num"; num.textContent = w.n;
+        var wd = document.createElement("span"); wd.className = "wd"; wd.textContent = w.w;
+        var pos = document.createElement("span"); pos.className = "pos"; pos.textContent = w.p || "";
+        var cn = document.createElement("span"); cn.className = "cn"; cn.textContent = w.c;
+        row.appendChild(num); row.appendChild(wd); row.appendChild(pos); row.appendChild(cn);
+        sec.appendChild(row);
+      }
+      body.appendChild(sec);
+    }
+    body.setAttribute("data-built", "1");
+    $("listCount").textContent = "共 " + TOTAL + " 条";
+  }
+
+  function toggleList(){
+    var wrap = $("listWrap");
+    var open = wrap.classList.toggle("show");
+    if (open){ renderList(); $("grid").style.display = "none"; $("tip").style.display = "none"; }
+    else { $("grid").style.display = ""; $("tip").style.display = ""; window.scrollTo({top:0}); }
+    $("btnList").textContent = open ? "返回词卡" : "按顺序看总表";
+  }
+
   function toast(msg){
     var t=$("toast"); t.textContent=msg; t.classList.add("show");
     clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove("show"); },1300);
@@ -329,6 +406,7 @@ const WORDS=[{"n":1,"w":"alter","p":"v.","c":"改变，改动"},{"n":2,"w":"burs
     dir = (dir === "en2cn") ? "cn2en" : "en2cn";
     renderGrid(); updateChrome(); save();
   });
+  $("btnList").addEventListener("click", toggleList);
   $("btnRestart").addEventListener("click", function(){
     if (knownCount === 0){
       newOrder(); renderGrid(); updateChrome(); save();
